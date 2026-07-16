@@ -7,6 +7,8 @@ extern "C" {
 
 #include "hal_types.h"
 #include "hal_gpio.h"
+#include "hal_uart.h"
+#include "hal_i2c.h"
 
 #ifdef __cplusplus
 }

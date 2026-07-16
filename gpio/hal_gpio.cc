@@ -1,11 +1,11 @@
 #include "hal.h"
 
-__WEAK int8_t hal_gpio_init(GPIO_PIN pin, UART_CFG *config)
+__WEAK int8_t hal_gpio_init(GPIO_PIN pin, GPIO_CFG *config)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_gpio_get_config(GPIO_PIN pin, UART_CFG *config)
+__WEAK int8_t hal_gpio_get_config(GPIO_PIN pin, GPIO_CFG *config)
 {
 	return _HAL_FAIL;
 }

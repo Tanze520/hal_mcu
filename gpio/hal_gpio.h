@@ -165,12 +165,12 @@ typedef struct {
 	GPIO_INTR_TRIG trig;
 	GPIO_AF af;
 	GPIO_DEBOUNCE debounce;
-} UART_CFG;
+} GPIO_CFG;
 
 typedef void (*GPIO_INTR_CB)(void *arg);
 
-int8_t hal_gpio_init(GPIO_PIN pin, UART_CFG *config);
-int8_t hal_gpio_get_config(GPIO_PIN pin, UART_CFG *config);
+int8_t hal_gpio_init(GPIO_PIN pin, GPIO_CFG *config);
+int8_t hal_gpio_get_config(GPIO_PIN pin, GPIO_CFG *config);
 
 int8_t hal_gpio_set_mode(GPIO_PIN pin, GPIO_MODE mode);
 int8_t hal_gpio_get_mode(GPIO_PIN pin, GPIO_MODE *mode);
