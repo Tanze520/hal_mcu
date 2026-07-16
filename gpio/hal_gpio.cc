@@ -1,3 +1,13 @@
+/*
+ * SPDX-License-Identifier: MIT
+ *
+ * Copyright (c) 2026 tanze.L <2534793694@qq.com>
+ *
+ * This file is part of hal_mcu, a portable MCU HAL abstraction layer.
+ * Licensed under the MIT License. See the LICENSE file in the project root
+ * for full license text.
+ */
+
 #include "hal.h"
 
 __WEAK int8_t hal_gpio_init(GPIO_PIN pin, GPIO_CFG *config)
