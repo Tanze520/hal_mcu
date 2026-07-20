@@ -19,6 +19,9 @@ extern "C" {
 #include "hal_gpio.h"
 #include "hal_uart.h"
 #include "hal_i2c.h"
+#include "hal_spi.h"
+#include "hal_qspi.h"
+#include "hal_timer.h"
 
 #ifdef __cplusplus
 }
