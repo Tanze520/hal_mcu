@@ -10,6 +10,8 @@ A **cross-MCU Hardware Abstraction Layer (HAL)** that encapsulates chip-specific
   - Gitee: <https://gitee.com/TanzeLin/hal_mcu>
   - GitHub: <https://github.com/Tanze520/hal_mcu>
 
+> **Usage & API Reference**: [docs/USAGE_en.md](docs/USAGE_en.md) — detailed descriptions of every macro, type, structure, callback, and API function (parameters & return values) across all modules. 中文版：[docs/USAGE_zh.md](docs/USAGE_zh.md)
+
 ---
 
 ## Design Rationale
@@ -55,6 +57,18 @@ hal_mcu/
 ├── i2c/
 │   ├── hal_i2c.h      # I2C subsystem API (master, slave, and SMBus)
 │   └── hal_i2c.cc
+├── spi/
+│   ├── hal_spi.h      # SPI subsystem API (master/slave, single/dual/quad, 3-wire, soft/hard CS, CRC)
+│   └── hal_spi.cc
+├── qspi/
+│   ├── hal_qspi.h     # QSPI subsystem API (SPI Flash: 5-phase command, XIP memory-mapped, auto-polling)
+│   └── hal_qspi.cc
+├── timer/
+│   ├── hal_timer.h    # Timer subsystem API (time base, PWM, output compare, input capture, complementary + dead-time + break, encoder, one-pulse, master/slave cascade)
+│   └── hal_timer.cc
+├── docs/
+│   ├── USAGE_en.md    # Detailed usage & API reference (English)
+│   └── USAGE_zh.md    # 详细使用与 API 参考（中文）
 └── LICENSE
 ```
 
@@ -66,7 +80,10 @@ hal_mcu/
 | ---------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | GPIO       | [`gpio/hal_gpio.h`](gpio/hal_gpio.h)     | Input / output / analog / interrupt / alternate function; pull-up / pull-down; push-pull / open-drain; output speed; software debounce; edge- and level-triggered interrupts |
 | UART       | [`uart/hal_uart.h`](uart/hal_uart.h)     | Baud rate / data bits / stop bits / parity; hardware flow control (RTS/CTS); modem control lines; RS-485 DE; polling / interrupt / DMA transfers; 9-bit address mode |
-| I2C        | [`i2c/hal_i2c.h`](i2c/hal_i2c.h)         | Master / slave; 7-bit / 10-bit addressing; Standard / Fast / Fast-Plus / High-Speed / Ultra-Fast modes; SMBus (PEC, quick command, block transfer); bus recovery |
+| I2C        | [`i2c/hal_i2c.h`](i2c/hal_i2c.h)         | Master / slave; arbitrary address width (uint8_t bit count: 7/10 standard, others non-standard for off-spec ICs); SCL frequency in Hz (continuous, not fixed presets); SMBus (PEC, quick command, block transfer); bus recovery |
+| SPI        | [`spi/hal_spi.h`](spi/hal_spi.h)         | Master / slave; SPI modes 0–3 (CPOL/CPHA); arbitrary data-frame width (uint8_t bit count, hardware-validated); LSB/MSB; SCK frequency in Hz (continuous, not fixed presets); single / dual / quad half-duplex; 3-wire bidirectional; soft / hard / multi CS chip-select; CRC; polling / interrupt / DMA; FIFO water-mark; async TX/RX; CS chaining |
+| QSPI       | [`qspi/hal_qspi.h`](qspi/hal_qspi.h)     | Indirect / memory-mapped XIP / auto-polling modes; 1 / 2 / 4 / 8 lines; SDR / DDR; 8 / 16 / 24 / 32-bit address; 5-phase command (instruction / address / alternate / dummy / data); prefetch / cache / wrap; poll match (AND/OR/CLR); DMA transfer |
+| Timer      | [`timer/hal_timer.h`](timer/hal_timer.h) | Time base (up / down / center-aligned 1-3); prescaler / period / repetition counter; internal / external ETR / cascaded / encoder clock; up to 6 capture-compare channels + 3 complementary outputs (CH1N-CH3N); output compare (11 modes); PWM (frequency / permille duty / microsecond & nanosecond pulse); input capture (edge / prescaler / filter / direct / indirect / TRC); dead-time + dual break inputs + BDTR advanced-control; quadrature encoder interface (x2/x4 + index); one-pulse mode; master/slave cascade + TRGO / trigger selection |
 
 Each peripheral subsystem exposes three categories of API functions under a uniform layering convention:
 
@@ -87,9 +104,12 @@ Incorporate `hal_mcu/` into your project as a Git submodule or via source copy, 
 -I path/to/hal_mcu/gpio
 -I path/to/hal_mcu/uart
 -I path/to/hal_mcu/i2c
+-I path/to/hal_mcu/spi
+-I path/to/hal_mcu/qspi
+-I path/to/hal_mcu/timer
 ```
 
-Compile `gpio/hal_gpio.cc`, `uart/hal_uart.cc`, and `i2c/hal_i2c.cc`. Every function in these source files carries the `__WEAK` attribute and will be overridden by the strong-symbol versions defined in your adaptation layer at link time.
+Compile `gpio/hal_gpio.cc`, `uart/hal_uart.cc`, `i2c/hal_i2c.cc`, `spi/hal_spi.cc`, `qspi/hal_qspi.cc`, and `timer/hal_timer.cc`. Every function in these source files carries the `__WEAK` attribute and will be overridden by the strong-symbol versions defined in your adaptation layer at link time.
 
 CMake integration example:
 
@@ -98,12 +118,18 @@ add_library(hal_mcu STATIC
     gpio/hal_gpio.cc
     uart/hal_uart.cc
     i2c/hal_i2c.cc
+    spi/hal_spi.cc
+    qspi/hal_qspi.cc
+    timer/hal_timer.cc
 )
 target_include_directories(hal_mcu PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/gpio
     ${CMAKE_CURRENT_SOURCE_DIR}/uart
     ${CMAKE_CURRENT_SOURCE_DIR}/i2c
+    ${CMAKE_CURRENT_SOURCE_DIR}/spi
+    ${CMAKE_CURRENT_SOURCE_DIR}/qspi
+    ${CMAKE_CURRENT_SOURCE_DIR}/timer
 )
 ```
 
@@ -167,8 +193,8 @@ int main(void)
     /* ---- I2C1: master mode, 7-bit address 0x50, read 1-byte register 0x00 ---- */
     I2C_CFG i2c_cfg = {
         .role      = I2C_ROLE_MASTER,
-        .addr_mode = I2C_ADDR_MODE_7BIT,
-        .speed     = I2C_SPEED_FAST,
+        .addr_mode = 7,               /* 7-bit standard addressing */
+        .speed_hz  = 400000,          /* 400 kHz Fast mode */
         .pins      = {
             .sda_pin = GPIO_PIN_(GPIO_PORT_B, 7),
             .scl_pin = GPIO_PIN_(GPIO_PORT_B, 6),
@@ -176,7 +202,71 @@ int main(void)
     };
     hal_i2c_init(1, &i2c_cfg);
     uint8_t val;
-    hal_i2c_master_read_reg(1, 0x50, false, 0x00, &val, 1, 100);
+    hal_i2c_master_read_reg(1, 0x50, 7, 0x00, &val, 1, 100);
+
+    /* ---- SPI1: master, SPI mode 0, 8-bit frame, 5 MHz, soft CS, full-duplex transfer ---- */
+    SPI_CFG spi_cfg = {
+        .role      = SPI_ROLE_MASTER,
+        .mode      = SPI_MODE_0,
+        .bit_order = SPI_BIT_ORDER_MSB,
+        .data_size = 8,            /* 8-bit frame */
+        .lines     = SPI_LINES_SINGLE,
+        .ss_mode   = SPI_SS_SOFT,
+        .speed_hz  = 5000000,      /* 5 MHz */
+        .tx_mode   = SPI_XFER_MODE_POLLING,
+        .rx_mode   = SPI_XFER_MODE_POLLING,
+        .pins      = {
+            .sck_pin  = GPIO_PIN_(GPIO_PORT_A, 5),
+            .mosi_pin = GPIO_PIN_(GPIO_PORT_A, 7),
+            .miso_pin = GPIO_PIN_(GPIO_PORT_A, 6),
+            .cs_pin   = GPIO_PIN_(GPIO_PORT_A, 4),
+        },
+    };
+    hal_spi_init(1, &spi_cfg);
+    uint8_t spi_tx[3] = {0x9F, 0x00, 0x00};   /* hypothetical read-ID command */
+    uint8_t spi_rx[3] = {0};
+    hal_spi_select(1);
+    SPI_MSG spi_msg = {
+        .tx_buf = spi_tx, .tx_len = 3,
+        .rx_buf = spi_rx, .rx_len = 3,
+        .lines  = SPI_LINES_SINGLE,
+        .dummy_byte = 0xFF,
+        .keep_cs_active = false,
+    };
+    hal_spi_master_transfer(1, &spi_msg, 100);
+    hal_spi_deselect(1);
+
+    /* ---- QSPI1: indirect mode, 4-line, read SPI Flash JEDEC ID (opcode 0x9F) ---- */
+    QSPI_CFG qspi_cfg = {
+        .mode        = QSPI_MODE_INDIRECT,
+        .lines       = QSPI_LINES_4,
+        .clock_mode  = QSPI_CLOCK_MODE_0,
+        .ddr         = QSPI_DDR_SDR,
+        .clock_hz    = 50000000,
+        .xfer_mode   = QSPI_XFER_MODE_POLLING,
+        .pins        = {
+            .sck_pin = GPIO_PIN_(GPIO_PORT_B, 2),
+            .cs_pin  = GPIO_PIN_(GPIO_PORT_B, 6),
+            .io0_pin = GPIO_PIN_(GPIO_PORT_B, 1),
+            .io1_pin = GPIO_PIN_(GPIO_PORT_B, 0),
+            .io2_pin = GPIO_PIN_(GPIO_PORT_A, 7),
+            .io3_pin = GPIO_PIN_(GPIO_PORT_A, 6),
+        },
+    };
+    hal_qspi_init(1, &qspi_cfg);
+    uint8_t jedec_id[3] = {0};
+    QSPI_CMD id_cmd = {
+        .instruction  = 0x9F,
+        .inst_lines   = QSPI_LINES_1,
+        .addr_width   = QSPI_ADDR_WIDTH_INVALID,
+        .alt_len      = 0,
+        .dummy_cycles = 0,
+        .rx_buf       = jedec_id,
+        .data_len     = sizeof(jedec_id),
+        .data_lines   = QSPI_LINES_1,
+        .keep_cs_active = false,
+    };
+    hal_qspi_send_cmd(1, &id_cmd, 100);
 }
 ```
 
@@ -230,11 +320,13 @@ Implemented (API declarations + `__WEAK` default stubs):
 - [x] GPIO
 - [x] UART
 - [x] I2C
+- [x] SPI
+- [x] QSPI
+- [x] Timer
 
 Planned:
 
-- [ ] SPI / QSPI
-- [ ] Timer / PWM
+- [ ] PWM (split out from Timer, optional standalone for MCUs with dedicated PWM)
 - [ ] ADC / DAC
 - [ ] Flash / EEPROM
 - [ ] RTC

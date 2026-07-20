@@ -8,6 +8,8 @@
   - Gitee：<https://gitee.com/TanzeLin/hal_mcu>
   - GitHub：<https://github.com/Tanze520/hal_mcu>
 
+> **使用帮助文档**：[docs/USAGE_zh.md](docs/USAGE_zh.md) — 详细介绍各模块的变量、宏定义、枚举、结构体、回调函数类型以及全部 API 函数接口的功能、参数与返回值说明。English: [docs/USAGE_en.md](docs/USAGE_en.md)
+
 ---
 
 ## 设计原理
@@ -52,6 +54,18 @@ hal_mcu/
 ├── i2c/
 │   ├── hal_i2c.h      # I2C 子系统 API 声明（含主/从模式及 SMBus）
 │   └── hal_i2c.cc
+├── spi/
+│   ├── hal_spi.h      # SPI  子系统 API 声明（主/从、单/双/四线、3 线半双工、软/硬 CS、CRC）
+│   └── hal_spi.cc
+├── qspi/
+│   ├── hal_qspi.h     # QSPI 子系统 API 声明（面向 SPI Flash：5 阶段命令、XIP 内存映射、自动轮询）
+│   └── hal_qspi.cc
+├── timer/
+│   ├── hal_timer.h    # Timer 子系统 API 声明（时基、PWM、输出比较、输入捕获、互补输出+死区、刹车、编码器、单脉冲、主从级联）
+│   └── hal_timer.cc
+├── docs/
+│   ├── USAGE_en.md    # Detailed usage & API reference (English)
+│   └── USAGE_zh.md    # 详细使用与 API 参考（中文）
 └── LICENSE
 ```
 
@@ -63,7 +77,10 @@ hal_mcu/
 | ---- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | GPIO | [`gpio/hal_gpio.h`](gpio/hal_gpio.h)     | 输入 / 输出 / 模拟 / 中断 / 复用功能；内部上下拉；推挽 / 开漏输出；输出速率；软件消抖；边沿与电平中断 |
 | UART | [`uart/hal_uart.h`](uart/hal_uart.h)     | 波特率 / 数据位 / 停止位 / 校验；硬件流控（RTS/CTS）；调制解调器信号线；RS-485 DE 控制；轮询 / 中断 / DMA 传输；9 位地址模式 |
-| I2C  | [`i2c/hal_i2c.h`](i2c/hal_i2c.h)         | 主 / 从模式；7 位 / 10 位寻址；Standard / Fast / Fast-Plus / High-Speed / Ultra-Fast 速率；SMBus（PEC、快速命令、块传输）；总线死锁恢复 |
+| I2C  | [`i2c/hal_i2c.h`](i2c/hal_i2c.h)         | 主 / 从模式；任意地址宽度（uint8_t 位数：7/10 为标准，其他值为非标 IC）；SCL 频率以 Hz 给出（连续值，非固定档位）；SMBus（PEC、快速命令、块传输）；总线死锁恢复 |
+| SPI  | [`spi/hal_spi.h`](spi/hal_spi.h)         | 主 / 从模式；SPI 模式 0–3（CPOL/CPHA）；任意数据帧宽度（uint8_t 位数，由硬件校验）；LSB/MSB；SCK 频率以 Hz 给出（连续值，非固定档位）；单线 / 双线 / 四线半双工；3 线双向；软 / 硬 / 多 CS 片选；CRC；轮询 / 中断 / DMA；FIFO 水位；TX/RX 异步传输；CS 链式传输 |
+| QSPI | [`qspi/hal_qspi.h`](qspi/hal_qspi.h)     | 间接 / 内存映射 XIP / 自动轮询三种模式；1 / 2 / 4 / 8 线；SDR / DDR；8 / 16 / 24 / 32 位地址；5 阶段命令（指令 / 地址 / Alt / Dummy / Data）；预取 / 缓存 / Wrap；轮询匹配（AND/OR/CLR）；DMA 传输 |
+| Timer | [`timer/hal_timer.h`](timer/hal_timer.h) | 时基（向上 / 向下 / 中心对齐 1-3）；预分频 / 周期 / 重复计数；内部 / 外部 ETR / 级联 / 编码器时钟；最多 6 通道捕获比较 + 3 互补输出（CH1N-CH3N）；输出比较（11 种模式）；PWM（频率 / 占空比千分率 / 微秒纳秒脉宽）；输入捕获（边沿 / 预分频 / 滤波 / 直接 / 间接 / TRC）；死区 + 双刹车输入 + BDTR 高级控制；正交编码器接口（x2/x4 + 索引）；单脉冲模式；主从级联 + TRGO / 触发选择 |
 
 每个外设子系统均按统一的 API 分层提供三类接口：
 
@@ -84,9 +101,12 @@ hal_mcu/
 -I path/to/hal_mcu/gpio
 -I path/to/hal_mcu/uart
 -I path/to/hal_mcu/i2c
+-I path/to/hal_mcu/spi
+-I path/to/hal_mcu/qspi
+-I path/to/hal_mcu/timer
 ```
 
-编译 `gpio/hal_gpio.cc`、`uart/hal_uart.cc` 与 `i2c/hal_i2c.cc`。上述三个源文件中所有函数均已用 `__WEAK` 修饰，将在链接阶段被适配层中的强符号版本覆盖。
+编译 `gpio/hal_gpio.cc`、`uart/hal_uart.cc`、`i2c/hal_i2c.cc`、`spi/hal_spi.cc`、`qspi/hal_qspi.cc` 与 `timer/hal_timer.cc`。上述源文件中所有函数均已用 `__WEAK` 修饰，将在链接阶段被适配层中的强符号版本覆盖。
 
 CMake 集成示例：
 
@@ -95,12 +115,18 @@ add_library(hal_mcu STATIC
     gpio/hal_gpio.cc
     uart/hal_uart.cc
     i2c/hal_i2c.cc
+    spi/hal_spi.cc
+    qspi/hal_qspi.cc
+    timer/hal_timer.cc
 )
 target_include_directories(hal_mcu PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${CMAKE_CURRENT_SOURCE_DIR}/gpio
     ${CMAKE_CURRENT_SOURCE_DIR}/uart
     ${CMAKE_CURRENT_SOURCE_DIR}/i2c
+    ${CMAKE_CURRENT_SOURCE_DIR}/spi
+    ${CMAKE_CURRENT_SOURCE_DIR}/qspi
+    ${CMAKE_CURRENT_SOURCE_DIR}/timer
 )
 ```
 
@@ -164,8 +190,8 @@ int main(void)
     /* ---- I2C1：主机模式，7 位地址 0x50，读单字节寄存器 0x00 ---- */
     I2C_CFG i2c_cfg = {
         .role      = I2C_ROLE_MASTER,
-        .addr_mode = I2C_ADDR_MODE_7BIT,
-        .speed     = I2C_SPEED_FAST,
+        .addr_mode = 7,               /* 标准 7 位寻址 */
+        .speed_hz  = 400000,          /* 400 kHz Fast 模式 */
         .pins      = {
             .sda_pin = GPIO_PIN_(GPIO_PORT_B, 7),
             .scl_pin = GPIO_PIN_(GPIO_PORT_B, 6),
@@ -173,7 +199,71 @@ int main(void)
     };
     hal_i2c_init(1, &i2c_cfg);
     uint8_t val;
-    hal_i2c_master_read_reg(1, 0x50, false, 0x00, &val, 1, 100);
+    hal_i2c_master_read_reg(1, 0x50, 7, 0x00, &val, 1, 100);
+
+    /* ---- SPI1：主机模式，SPI 模式 0，8 位帧，4 MHz，软 CS，全双工读写 ---- */
+    SPI_CFG spi_cfg = {
+        .role      = SPI_ROLE_MASTER,
+        .mode      = SPI_MODE_0,
+        .bit_order = SPI_BIT_ORDER_MSB,
+        .data_size = 8,            /* 8 位帧 */
+        .lines     = SPI_LINES_SINGLE,
+        .ss_mode   = SPI_SS_SOFT,
+        .speed_hz  = 5000000,      /* 5 MHz */
+        .tx_mode   = SPI_XFER_MODE_POLLING,
+        .rx_mode   = SPI_XFER_MODE_POLLING,
+        .pins      = {
+            .sck_pin  = GPIO_PIN_(GPIO_PORT_A, 5),
+            .mosi_pin = GPIO_PIN_(GPIO_PORT_A, 7),
+            .miso_pin = GPIO_PIN_(GPIO_PORT_A, 6),
+            .cs_pin   = GPIO_PIN_(GPIO_PORT_A, 4),
+        },
+    };
+    hal_spi_init(1, &spi_cfg);
+    uint8_t spi_tx[3] = {0x9F, 0x00, 0x00};   /* 假设的读 ID 命令 */
+    uint8_t spi_rx[3] = {0};
+    hal_spi_select(1);
+    SPI_MSG spi_msg = {
+        .tx_buf = spi_tx, .tx_len = 3,
+        .rx_buf = spi_rx, .rx_len = 3,
+        .lines  = SPI_LINES_SINGLE,
+        .dummy_byte = 0xFF,
+        .keep_cs_active = false,
+    };
+    hal_spi_master_transfer(1, &spi_msg, 100);
+    hal_spi_deselect(1);
+
+    /* ---- QSPI1：间接模式，4 线，读 SPI Flash JEDEC ID（指令 0x9F） ---- */
+    QSPI_CFG qspi_cfg = {
+        .mode        = QSPI_MODE_INDIRECT,
+        .lines       = QSPI_LINES_4,
+        .clock_mode  = QSPI_CLOCK_MODE_0,
+        .ddr         = QSPI_DDR_SDR,
+        .clock_hz    = 50000000,
+        .xfer_mode   = QSPI_XFER_MODE_POLLING,
+        .pins        = {
+            .sck_pin = GPIO_PIN_(GPIO_PORT_B, 2),
+            .cs_pin  = GPIO_PIN_(GPIO_PORT_B, 6),
+            .io0_pin = GPIO_PIN_(GPIO_PORT_B, 1),
+            .io1_pin = GPIO_PIN_(GPIO_PORT_B, 0),
+            .io2_pin = GPIO_PIN_(GPIO_PORT_A, 7),
+            .io3_pin = GPIO_PIN_(GPIO_PORT_A, 6),
+        },
+    };
+    hal_qspi_init(1, &qspi_cfg);
+    uint8_t jedec_id[3] = {0};
+    QSPI_CMD id_cmd = {
+        .instruction  = 0x9F,
+        .inst_lines   = QSPI_LINES_1,
+        .addr_width   = QSPI_ADDR_WIDTH_INVALID,
+        .alt_len      = 0,
+        .dummy_cycles = 0,
+        .rx_buf       = jedec_id,
+        .data_len     = sizeof(jedec_id),
+        .data_lines   = QSPI_LINES_1,
+        .keep_cs_active = false,
+    };
+    hal_qspi_send_cmd(1, &id_cmd, 100);
 }
 ```
 
@@ -227,11 +317,13 @@ int main(void)
 - [x] GPIO
 - [x] UART
 - [x] I2C
+- [x] SPI
+- [x] QSPI
+- [x] Timer
 
 规划中：
 
-- [ ] SPI / QSPI
-- [ ] Timer / PWM
+- [ ] PWM（从 Timer 拆出，用于带独立 PWM 外设的 MCU，可选）
 - [ ] ADC / DAC
 - [ ] Flash / EEPROM
 - [ ] RTC
