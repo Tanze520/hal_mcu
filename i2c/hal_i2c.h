@@ -46,22 +46,34 @@ typedef enum {
 	I2C_ROLE_SLAVE,
 } I2C_ROLE;
 
-/* I2C address mode defines */
-typedef enum {
-	I2C_ADDR_MODE_INVALID = -1,
-	I2C_ADDR_MODE_7BIT = 0,
-	I2C_ADDR_MODE_10BIT,
-} I2C_ADDR_MODE;
+/* I2C address mode — slave-address bit width.
+ *
+ *  - Standard I2C defines only 7-bit and 10-bit addressing. However, some
+ *    non-standard peripheral ICs from smaller vendors use other address
+ *    widths (8-bit, 16-bit, etc.) that do not follow the standard I2C
+ *    framing. Using a raw integer lets the caller request any width the
+ *    connected chip requires; the adaptation layer decides how to map the
+ *    value to actual hardware / framing behavior.
+ *  - 7  ⇒ standard 7-bit addressing (addr byte = (addr << 1) | R/W)
+ *  - 10 ⇒ standard 10-bit addressing (prefix 0b11110xx + R/W, then 2nd byte)
+ *  - other values (8, 16, ...) ⇒ non-standard; adaptation layer interprets.
+ *  - 0  ⇒ invalid; the adaptation layer returns _HAL_ERR_INVALID_ARG. */
+typedef uint8_t I2C_ADDR_MODE;
 
-/* I2C speed mode defines */
-typedef enum {
-	I2C_SPEED_INVALID = -1,
-	I2C_SPEED_STANDARD = 0,    /* 100 kHz */
-	I2C_SPEED_FAST,           /* 400 kHz */
-	I2C_SPEED_FAST_PLUS,      /* 1 MHz */
-	I2C_SPEED_HIGH_SPEED,     /* 3.4 MHz */
-	I2C_SPEED_ULTRA_FAST,     /* 5 MHz, single master write-only */
-} I2C_SPEED;
+/* I2C bus speed — SCL frequency in Hz.
+ *
+ *  - Standard I2C defines discrete speed grades (100k/400k/1M/3.4M/5 MHz),
+ *    but real-world slaves often accept any frequency up to their max, and
+ *    some non-standard ICs require unusual frequencies. Using a raw Hz value
+ *    lets the caller request any frequency the application needs; the
+ *    adaptation layer quantizes to the nearest divider the hardware can
+ *    produce and returns the actual achieved frequency via hal_i2c_get_speed().
+ *  - 0 ⇒ invalid; the adaptation layer returns _HAL_ERR_INVALID_ARG.
+ *  - Reference values: 100000 (Standard), 400000 (Fast), 1000000 (Fast-Plus),
+ *    3400000 (High-Speed), 5000000 (Ultra-Fast, single-master write-only).
+ *  - For fine-grained timing (rise/fall time, SCL duty, clock stretching),
+ *    use the I2C_TIMING sub-struct. */
+typedef uint32_t I2C_SPEED;
 
 /* I2C addressing format (start sequence) */
 typedef enum {
@@ -142,9 +154,12 @@ typedef struct {
 	bool swap_sda_scl;       /* swap sda/scl pin (some MCUs allow) */
 } I2C_PIN_CFG;
 
-/* I2C master timing for clock-stretching / duty tuning */
+/* I2C master timing for clock-stretching / duty tuning.
+ *
+ *  - SCL frequency itself is configured via I2C_CFG.speed_hz (or
+ *    hal_i2c_set_speed); this struct only carries the secondary timing
+ *    parameters that some MCUs expose. */
 typedef struct {
-	uint32_t clock_hz;              /* actual bus clock, overrides I2C_SPEED when non-zero */
 	uint32_t rise_time_ns;          /* SCL rise time, used for timing computation */
 	uint32_t fall_time_ns;          /* SCL fall time */
 	uint32_t scl_low_period_ns;     /* override low period (0 = from speed) */
@@ -165,8 +180,8 @@ typedef struct {
  *    a combined transfer into write-then-read internally (with stop in
  *    between) when transfer_without_stop is unsupported. */
 typedef struct {
-	uint16_t addr;               /* 7-bit (right-aligned) or 10-bit slave address */
-	bool is_10bit_addr;          /* true: addr is 10-bit */
+	uint16_t addr;               /* slave address (right-aligned), width given by addr_bits */
+	uint8_t  addr_bits;          /* address bit width: 7 / 10 standard, others non-standard */
 	I2C_START start;             /* start condition type (usually WRITE for pure write,
 	                                * READ handled internally — set I2C_START_NO_ADDR
 	                                * for repeated start without addr byte) */
@@ -195,8 +210,8 @@ typedef struct {
 	I2C_PIN_CFG pins;
 
 	/* bus speed */
-	I2C_SPEED speed;
-	I2C_TIMING timing;          /* optional detailed timing, clock_hz==0 => use speed */
+	I2C_SPEED speed_hz;         /* SCL frequency in Hz, 0 = invalid           */
+	I2C_TIMING timing;          /* optional detailed timing (rise/fall/stretch)  */
 
 	/* digital noise filter */
 	bool enable_analog_noise_filter;
@@ -224,8 +239,8 @@ int8_t hal_i2c_set_role(I2C_ID id, I2C_ROLE role);
 int8_t hal_i2c_get_role(I2C_ID id, I2C_ROLE *role);
 int8_t hal_i2c_set_addr_mode(I2C_ID id, I2C_ADDR_MODE addr_mode);
 int8_t hal_i2c_get_addr_mode(I2C_ID id, I2C_ADDR_MODE *addr_mode);
-int8_t hal_i2c_set_speed(I2C_ID id, I2C_SPEED speed);
-int8_t hal_i2c_get_speed(I2C_ID id, I2C_SPEED *speed);
+int8_t hal_i2c_set_speed(I2C_ID id, I2C_SPEED speed_hz);
+int8_t hal_i2c_get_speed(I2C_ID id, I2C_SPEED *speed_hz);
 int8_t hal_i2c_set_timing(I2C_ID id, I2C_TIMING *timing);
 int8_t hal_i2c_get_timing(I2C_ID id, I2C_TIMING *timing);
 int8_t hal_i2c_set_own_addr(I2C_ID id, uint16_t own_addr, uint16_t own_addr2, uint16_t own_addr_mask);
@@ -266,49 +281,51 @@ int8_t hal_i2c_set_swap_sda_scl(I2C_ID id, bool swap);
  *                              write_len == 0 → pure read; if read_len == 0 →
  *                              pure write; otherwise a repeated-start combined
  *                              transfer; send_stop == false leaves the bus
- *                              non-asserted for the next call. */
-int8_t hal_i2c_master_write(I2C_ID id, uint16_t addr, bool is_10bit,
+ *                              non-asserted for the next call.
+ *  - addr_bits: 7 / 10 for standard I2C, other values for non-standard ICs;
+ *    the adaptation layer interprets non-standard widths. */
+int8_t hal_i2c_master_write(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                             uint8_t *write_buf, uint32_t write_len,
                             bool send_stop, uint32_t timeout_ms);
-int8_t hal_i2c_master_read(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_read(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                            uint8_t *read_buf, uint32_t read_len,
                            bool send_stop, uint32_t timeout_ms);
 int8_t hal_i2c_master_transfer(I2C_ID id, I2C_MSG *msg, uint32_t timeout_ms);
 
 /* Master poll for device presence: send addr byte, return _HAL_OK on ACK,
  * _HAL_ERR_* on NACK or bus error. */
-int8_t hal_i2c_master_probe(I2C_ID id, uint16_t addr, bool is_10bit, uint32_t timeout_ms);
+int8_t hal_i2c_master_probe(I2C_ID id, uint16_t addr, uint8_t addr_bits, uint32_t timeout_ms);
 
 /* Master async API (interrupt / dma). Completion via I2C_TX_CB / I2C_RX_CB. */
-int8_t hal_i2c_master_write_async(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_write_async(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                   uint8_t *write_buf, uint32_t write_len, bool send_stop);
-int8_t hal_i2c_master_read_async(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_read_async(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                  uint8_t *read_buf, uint32_t read_len, bool send_stop);
 int8_t hal_i2c_master_transfer_async(I2C_ID id, I2C_MSG *msg);
 int8_t hal_i2c_master_abort(I2C_ID id);
 
 /* Master SMBus helper: read/write a 1-byte register index then data,
  * compute/verify PEC when pec is enabled. */
-int8_t hal_i2c_master_write_reg(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_write_reg(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                 uint8_t reg, uint8_t *buf, uint32_t len,
                                 uint32_t timeout_ms);
-int8_t hal_i2c_master_read_reg(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_read_reg(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                uint8_t reg, uint8_t *buf, uint32_t len,
                                uint32_t timeout_ms);
-int8_t hal_i2c_master_read_reg16(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_read_reg16(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                  uint16_t reg, uint8_t *buf, uint32_t len,
                                  uint32_t timeout_ms);
 
 /* SMBus quick command / byte / block transfer (optional, return
  * _HAL_ERR_NOT_SUPPORTED if the MCU has no SMBus hw). */
-int8_t hal_i2c_master_smbus_quick(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_smbus_quick(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                   uint32_t timeout_ms);
-int8_t hal_i2c_master_smbus_byte(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_smbus_byte(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                  uint8_t code, uint32_t timeout_ms);
-int8_t hal_i2c_master_smbus_block_write(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_smbus_block_write(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                        uint8_t cmd, uint8_t *buf, uint32_t len,
                                        uint32_t timeout_ms);
-int8_t hal_i2c_master_smbus_block_read(I2C_ID id, uint16_t addr, bool is_10bit,
+int8_t hal_i2c_master_smbus_block_read(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                        uint8_t cmd, uint8_t *buf, uint32_t max_len,
                                        uint32_t *out_len, uint32_t timeout_ms);
 

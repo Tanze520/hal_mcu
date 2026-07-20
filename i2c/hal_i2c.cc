@@ -49,12 +49,12 @@ __WEAK int8_t hal_i2c_get_addr_mode(I2C_ID id, I2C_ADDR_MODE *addr_mode)
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_set_speed(I2C_ID id, I2C_SPEED speed)
+__WEAK int8_t hal_i2c_set_speed(I2C_ID id, I2C_SPEED speed_hz)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_get_speed(I2C_ID id, I2C_SPEED *speed)
+__WEAK int8_t hal_i2c_get_speed(I2C_ID id, I2C_SPEED *speed_hz)
 {
 	return _HAL_FAIL;
 }
@@ -188,14 +188,14 @@ __WEAK int8_t hal_i2c_set_swap_sda_scl(I2C_ID id, bool swap)
 
 /* ===================== Master transfers ===================== */
 
-__WEAK int8_t hal_i2c_master_write(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_write(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                    uint8_t *write_buf, uint32_t write_len,
                                    bool send_stop, uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_read(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_read(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                   uint8_t *read_buf, uint32_t read_len,
                                   bool send_stop, uint32_t timeout_ms)
 {
@@ -207,18 +207,18 @@ __WEAK int8_t hal_i2c_master_transfer(I2C_ID id, I2C_MSG *msg, uint32_t timeout_
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_probe(I2C_ID id, uint16_t addr, bool is_10bit, uint32_t timeout_ms)
+__WEAK int8_t hal_i2c_master_probe(I2C_ID id, uint16_t addr, uint8_t addr_bits, uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_write_async(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_write_async(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                          uint8_t *write_buf, uint32_t write_len, bool send_stop)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_read_async(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_read_async(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                         uint8_t *read_buf, uint32_t read_len, bool send_stop)
 {
 	return _HAL_FAIL;
@@ -234,47 +234,47 @@ __WEAK int8_t hal_i2c_master_abort(I2C_ID id)
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_write_reg(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_write_reg(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                        uint8_t reg, uint8_t *buf, uint32_t len,
                                        uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_read_reg(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_read_reg(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                       uint8_t reg, uint8_t *buf, uint32_t len,
                                       uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_read_reg16(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_read_reg16(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                         uint16_t reg, uint8_t *buf, uint32_t len,
                                         uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_smbus_quick(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_smbus_quick(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                          uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_smbus_byte(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_smbus_byte(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                         uint8_t code, uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_smbus_block_write(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_smbus_block_write(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                                uint8_t cmd, uint8_t *buf, uint32_t len,
                                                uint32_t timeout_ms)
 {
 	return _HAL_FAIL;
 }
 
-__WEAK int8_t hal_i2c_master_smbus_block_read(I2C_ID id, uint16_t addr, bool is_10bit,
+__WEAK int8_t hal_i2c_master_smbus_block_read(I2C_ID id, uint16_t addr, uint8_t addr_bits,
                                               uint8_t cmd, uint8_t *buf, uint32_t max_len,
                                               uint32_t *out_len, uint32_t timeout_ms)
 {
