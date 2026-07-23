@@ -21,9 +21,9 @@ extern "C" {
 #include "hal_gpio.h"
 
 /* I2C id defines */
-#ifndef I2C_ID_NONE
-#undef  I2C_ID_NONE
-#define I2C_ID_NONE	0
+#ifndef I2C_ID_INVALID
+#undef  I2C_ID_INVALID
+#define I2C_ID_INVALID	0
 #endif
 
 #ifndef I2C_ID_MAX
@@ -33,10 +33,10 @@ extern "C" {
 
 typedef int8_t I2C_ID; /* i2c1 i2c2 ... */
 
-/* I2C pin defines — use I2C_PIN_NONE if not used, equals GPIO_PIN_NONE */
-#ifndef I2C_PIN_NONE
-#undef  I2C_PIN_NONE
-#define I2C_PIN_NONE	GPIO_PIN_NONE
+/* I2C pin defines — use I2C_PIN_INVALID if not used, equals GPIO_PIN_INVALID */
+#ifndef I2C_PIN_INVALID
+#undef  I2C_PIN_INVALID
+#define I2C_PIN_INVALID	GPIO_PIN_INVALID
 #endif
 
 /* I2C role defines */
@@ -148,7 +148,7 @@ typedef void (*I2C_LISTEN_CB)(I2C_ID id, I2C_EVENT event, void *arg);
 typedef struct {
 	GPIO_PIN sda_pin;
 	GPIO_PIN scl_pin;
-	GPIO_PIN smba_pin;       /* SMBus alert pin, I2C_PIN_NONE if unused */
+	GPIO_PIN smba_pin;       /* SMBus alert pin, I2C_PIN_INVALID if unused */
 	bool sda_invert;         /* invert sda polarity */
 	bool scl_invert;         /* invert scl polarity */
 	bool swap_sda_scl;       /* swap sda/scl pin (some MCUs allow) */

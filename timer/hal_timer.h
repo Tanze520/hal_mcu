@@ -21,9 +21,9 @@ extern "C" {
 #include "hal_gpio.h"
 
 /* Timer id defines */
-#ifndef TIMER_ID_NONE
-#undef  TIMER_ID_NONE
-#define TIMER_ID_NONE	0
+#ifndef TIMER_ID_INVALID
+#undef  TIMER_ID_INVALID
+#define TIMER_ID_INVALID	0
 #endif
 
 #ifndef TIMER_ID_MAX
@@ -33,35 +33,34 @@ extern "C" {
 
 typedef int8_t TIMER_ID; /* timer1 timer2 ... */
 
-/* Timer channel index defines
+/* Timer channel index
  *
- *  - TIMER_CH1..TIMER_CH6   index into the 4 (or 5/6 on advanced timers)
- *                           capture/compare channels.
- *  - TIMER_CHN1..TIMER_CHN3 index into the complementary outputs (CH1N/CH2N/
- *                           CH3N); only available on advanced-control timers. */
-#ifndef TIMER_CH1
-#define TIMER_CH1		0
-#define TIMER_CH2		1
-#define TIMER_CH3		2
-#define TIMER_CH4		3
-#define TIMER_CH5		4
-#define TIMER_CH6		5
+ * Channel indices are plain 0-based integers of type TIMER_CH_IDX.
+ * The adaptation layer maps them to hardware-specific channel identifiers
+ * and validates the range, returning _HAL_ERR_NOT_SUPPORTED when the
+ * requested channel does not exist on the target MCU.
+ *
+ *  - Main channels:         0 .. TIMER_CH_MAX-1   (up to 6 on advanced timers)
+ *  - Complementary outputs: 0 .. TIMER_CHN_MAX-1  (CH1N/CH2N/CH3N, advanced only)
+ *
+ * NOTE: not all MCUs have the same number of channels or use the same
+ *       indexing scheme — the adaptation layer handles the mapping. */
+#ifndef TIMER_CH_MAX
 #define TIMER_CH_MAX		6
 #endif
 
-#ifndef TIMER_CHN1
-#define TIMER_CHN1		0
-#define TIMER_CHN2		1
-#define TIMER_CHN3		2
+#ifndef TIMER_CHN_MAX
 #define TIMER_CHN_MAX		3
 #endif
 
 typedef int8_t TIMER_CH_IDX;
+#define TIMER_CH_INVALID	((TIMER_CH_IDX)-1)
+#define TIMER_CHN_INVALID	((TIMER_CH_IDX)-1)
 
-/* Timer pin defines — use TIMER_PIN_NONE if not used */
-#ifndef TIMER_PIN_NONE
-#undef  TIMER_PIN_NONE
-#define TIMER_PIN_NONE	GPIO_PIN_NONE
+/* Timer pin defines — use TIMER_PIN_INVALID if not used */
+#ifndef TIMER_PIN_INVALID
+#undef  TIMER_PIN_INVALID
+#define TIMER_PIN_INVALID	GPIO_PIN_INVALID
 #endif
 
 /* Timer count direction defines */
@@ -386,7 +385,7 @@ typedef struct {
 	/* time base */
 	TIMER_TIMING_CFG timing;
 
-	/* pins — set unused entries to TIMER_PIN_NONE */
+	/* pins — set unused entries to TIMER_PIN_INVALID */
 	GPIO_PIN etr_pin;
 	GPIO_PIN brk_pin;
 	GPIO_PIN brk2_pin;

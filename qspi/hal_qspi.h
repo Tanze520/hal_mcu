@@ -21,9 +21,9 @@ extern "C" {
 #include "hal_gpio.h"
 
 /* QSPI id defines */
-#ifndef QSPI_ID_NONE
-#undef  QSPI_ID_NONE
-#define QSPI_ID_NONE	0
+#ifndef QSPI_ID_INVALID
+#undef  QSPI_ID_INVALID
+#define QSPI_ID_INVALID	0
 #endif
 
 #ifndef QSPI_ID_MAX
@@ -33,10 +33,10 @@ extern "C" {
 
 typedef int8_t QSPI_ID; /* qspi1 qspi2 ... */
 
-/* QSPI pin defines — use QSPI_PIN_NONE if not used, equals GPIO_PIN_NONE */
-#ifndef QSPI_PIN_NONE
-#undef  QSPI_PIN_NONE
-#define QSPI_PIN_NONE	GPIO_PIN_NONE
+/* QSPI pin defines — use QSPI_PIN_INVALID if not used, equals GPIO_PIN_INVALID */
+#ifndef QSPI_PIN_INVALID
+#undef  QSPI_PIN_INVALID
+#define QSPI_PIN_INVALID	GPIO_PIN_INVALID
 #endif
 
 /* QSPI operating mode defines */
@@ -148,14 +148,14 @@ typedef struct {
 	GPIO_PIN sck_pin;
 	GPIO_PIN cs_pin;
 	GPIO_PIN io0_pin;       /* MOSI in 1-line */
-	GPIO_PIN io1_pin;       /* MISO in 1-line; QSPI_PIN_NONE if unused */
-	GPIO_PIN io2_pin;       /* WP   in 1/2-line; QSPI_PIN_NONE if unused */
-	GPIO_PIN io3_pin;       /* HOLD in 1/2-line; QSPI_PIN_NONE if unused */
+	GPIO_PIN io1_pin;       /* MISO in 1-line; QSPI_PIN_INVALID if unused */
+	GPIO_PIN io2_pin;       /* WP   in 1/2-line; QSPI_PIN_INVALID if unused */
+	GPIO_PIN io3_pin;       /* HOLD in 1/2-line; QSPI_PIN_INVALID if unused */
 	GPIO_PIN io4_pin;       /* 8-line only */
 	GPIO_PIN io5_pin;
 	GPIO_PIN io6_pin;
 	GPIO_PIN io7_pin;
-	GPIO_PIN dqs_pin;       /* data strobe for DDR, QSPI_PIN_NONE if unused */
+	GPIO_PIN dqs_pin;       /* data strobe for DDR, QSPI_PIN_INVALID if unused */
 	bool sck_invert;
 } QSPI_PIN_CFG;
 

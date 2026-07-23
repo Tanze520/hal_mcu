@@ -123,9 +123,9 @@ GPIO 子系统提供引脚的输入/输出/模拟/中断/复用功能配置，�
 
 | 宏 | 值 | 说明 |
 | --- | --- | --- |
-| `GPIO_PIN_NONE` | 0 | 无效引脚 |
+| `GPIO_PIN_INVALID` | 0 | 无效引脚 |
 | `GPIO_PIN_MAX` | 0xFFFF | 引脚编码上限 |
-| `GPIO_PORT_NONE` | 0 | 无效端口 |
+| `GPIO_PORT_INVALID` | 0 | 无效端口 |
 | `GPIO_PORT_MAX` | 0xFF | 端口编码上限 |
 | `GPIO_PORT_A` | 1 | 端口 A |
 | `GPIO_PORT_B` | 2 | 端口 B |
@@ -184,7 +184,7 @@ GPIO 子系统提供引脚的输入/输出/模拟/中断/复用功能配置，�
 
 | 枚举值 | 值 | 说明 |
 | --- | --- | --- |
-| `GPIO_AF_NONE` | 0 | 无复用 |
+| `GPIO_AF_INVALID` | 0 | 无复用 |
 | `GPIO_AF_UART` | 1 | UART |
 | `GPIO_AF_I2C` | 2 | I2C |
 | `GPIO_AF_SPI` | 3 | SPI |
@@ -390,9 +390,9 @@ UART 子系统提供波特率/数据位/停止位/校验配置，硬件流控（
 
 | 宏 | 值 | 说明 |
 | --- | --- | --- |
-| `UART_ID_NONE` | 0 | 无效 UART 编号 |
+| `UART_ID_INVALID` | 0 | 无效 UART 编号 |
 | `UART_ID_MAX` | 10 | UART 编号上限 |
-| `UART_PIN_NONE` | 0 | 无效引脚（可选调制解调器引脚不使用时填此值） |
+| `UART_PIN_INVALID` | 0 | 无效引脚（可选调制解调器引脚不使用时填此值） |
 
 ### 4.2 类型定义
 
@@ -524,8 +524,8 @@ UART 子系统提供波特率/数据位/停止位/校验配置，硬件流控（
 | --- | --- | --- |
 | `txd_pin` / `rxd_pin` | `GPIO_PIN` | 发送/接收引脚 |
 | `cts_pin` / `rts_pin` | `GPIO_PIN` | CTS / RTS 流控引脚 |
-| `dcd_pin` / `dtr_pin` / `dsr_pin` / `ri_pin` | `GPIO_PIN` | 调制解调器控制引脚，不用则填 `UART_PIN_NONE` |
-| `rs485_de_pin` | `GPIO_PIN` | RS-485 方向使能引脚，不用填 `UART_PIN_NONE` |
+| `dcd_pin` / `dtr_pin` / `dsr_pin` / `ri_pin` | `GPIO_PIN` | 调制解调器控制引脚，不用则填 `UART_PIN_INVALID` |
+| `rs485_de_pin` | `GPIO_PIN` | RS-485 方向使能引脚，不用填 `UART_PIN_INVALID` |
 | `baudrate` | `uint32_t` | 波特率 |
 | `data_bits` | `UART_DATA_BITS` | 数据位 |
 | `stop_bits` | `UART_STOP_BITS` | 停止位 |
@@ -672,9 +672,9 @@ I2C 子系统提供主机/从机模式、任意地址宽度（uint8_t 位数：7
 
 | 宏 | 值 | 说明 |
 | --- | --- | --- |
-| `I2C_ID_NONE` | 0 | 无效 I2C 编号 |
+| `I2C_ID_INVALID` | 0 | 无效 I2C 编号 |
 | `I2C_ID_MAX` | 10 | I2C 编号上限 |
-| `I2C_PIN_NONE` | `GPIO_PIN_NONE` | 无效引脚 |
+| `I2C_PIN_INVALID` | `GPIO_PIN_INVALID` | 无效引脚 |
 
 ### 5.2 类型定义
 
@@ -793,7 +793,7 @@ I2C 子系统提供主机/从机模式、任意地址宽度（uint8_t 位数：7
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `sda_pin` / `scl_pin` | `GPIO_PIN` | SDA / SCL 引脚 |
-| `smba_pin` | `GPIO_PIN` | SMBus 告警引脚，不用填 `I2C_PIN_NONE` |
+| `smba_pin` | `GPIO_PIN` | SMBus 告警引脚，不用填 `I2C_PIN_INVALID` |
 | `sda_invert` / `scl_invert` | `bool` | 翻转 SDA/SCL 极性 |
 | `swap_sda_scl` | `bool` | 交换 SDA/SCL 引脚 |
 
@@ -984,9 +984,9 @@ SPI 子系统提供主机/从机、SPI 模式 0~3（CPOL/CPHA）、任意数据�
 
 | 宏 | 值 | 说明 |
 | --- | --- | --- |
-| `SPI_ID_NONE` | 0 | 无效 SPI 编号 |
+| `SPI_ID_INVALID` | 0 | 无效 SPI 编号 |
 | `SPI_ID_MAX` | 10 | SPI 编号上限 |
-| `SPI_PIN_NONE` | `GPIO_PIN_NONE` | 无效引脚 |
+| `SPI_PIN_INVALID` | `GPIO_PIN_INVALID` | 无效引脚 |
 
 ### 6.2 类型定义
 
@@ -1144,9 +1144,9 @@ SPI 子系统提供主机/从机、SPI 模式 0~3（CPOL/CPHA）、任意数据�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `sck_pin` | `GPIO_PIN` | SCK 引脚 |
-| `mosi_pin` | `GPIO_PIN` | MOSI 引脚（3 线/仅收配置中填 `SPI_PIN_NONE`） |
-| `miso_pin` | `GPIO_PIN` | MISO 引脚（3 线/仅发配置中填 `SPI_PIN_NONE`） |
-| `cs_pin` | `GPIO_PIN` | 主机硬件 CS；软件 CS 填 `SPI_PIN_NONE` |
+| `mosi_pin` | `GPIO_PIN` | MOSI 引脚（3 线/仅收配置中填 `SPI_PIN_INVALID`） |
+| `miso_pin` | `GPIO_PIN` | MISO 引脚（3 线/仅发配置中填 `SPI_PIN_INVALID`） |
+| `cs_pin` | `GPIO_PIN` | 主机硬件 CS；软件 CS 填 `SPI_PIN_INVALID` |
 | `sck_invert` / `mosi_invert` / `miso_invert` | `bool` | 翻转对应引脚极性 |
 | `swap_miso_mosi` | `bool` | 交换 MISO/MOSI 引脚 |
 
@@ -1315,9 +1315,9 @@ QSPI 子系统面向 SPI Flash，提供间接/内存映射 XIP/自动轮询三�
 
 | 宏 | 值 | 说明 |
 | --- | --- | --- |
-| `QSPI_ID_NONE` | 0 | 无效 QSPI 编号 |
+| `QSPI_ID_INVALID` | 0 | 无效 QSPI 编号 |
 | `QSPI_ID_MAX` | 4 | QSPI 编号上限 |
-| `QSPI_PIN_NONE` | `GPIO_PIN_NONE` | 无效引脚 |
+| `QSPI_PIN_INVALID` | `GPIO_PIN_INVALID` | 无效引脚 |
 
 ### 7.2 类型定义
 
@@ -1443,11 +1443,11 @@ QSPI 子系统面向 SPI Flash，提供间接/内存映射 XIP/自动轮询三�
 | `sck_pin` | `GPIO_PIN` | SCK 引脚 |
 | `cs_pin` | `GPIO_PIN` | CS 引脚 |
 | `io0_pin` | `GPIO_PIN` | 1 线模式下为 MOSI |
-| `io1_pin` | `GPIO_PIN` | 1 线模式下为 MISO；不用填 `QSPI_PIN_NONE` |
-| `io2_pin` | `GPIO_PIN` | 1/2 线下为 WP；不用填 `QSPI_PIN_NONE` |
-| `io3_pin` | `GPIO_PIN` | 1/2 线下为 HOLD；不用填 `QSPI_PIN_NONE` |
+| `io1_pin` | `GPIO_PIN` | 1 线模式下为 MISO；不用填 `QSPI_PIN_INVALID` |
+| `io2_pin` | `GPIO_PIN` | 1/2 线下为 WP；不用填 `QSPI_PIN_INVALID` |
+| `io3_pin` | `GPIO_PIN` | 1/2 线下为 HOLD；不用填 `QSPI_PIN_INVALID` |
 | `io4_pin` ~ `io7_pin` | `GPIO_PIN` | 仅 8 线模式使用 |
-| `dqs_pin` | `GPIO_PIN` | DDR 数据选通；不用填 `QSPI_PIN_NONE` |
+| `dqs_pin` | `GPIO_PIN` | DDR 数据选通；不用填 `QSPI_PIN_INVALID` |
 | `sck_invert` | `bool` | 翻转 SCK 极性 |
 
 #### QSPI_TIMING — QSPI 时序参数
@@ -1622,25 +1622,27 @@ Timer 子系统提供时基（上/下/中心对齐 1-3）、预分频/周期/重
 
 | 宏 | 值 | 说明 |
 | --- | --- | --- |
-| `TIMER_ID_NONE` | 0 | 无效 Timer 编号 |
+| `TIMER_ID_INVALID` | 0 | 无效 Timer 编号 |
 | `TIMER_ID_MAX` | 16 | Timer 编号上限 |
-| `TIMER_PIN_NONE` | `GPIO_PIN_NONE` | 无效引脚 |
+| `TIMER_PIN_INVALID` | `GPIO_PIN_INVALID` | 无效引脚 |
 
 #### 通道索引宏
 
 | 宏 | 值 | 说明 |
 | --- | --- | --- |
-| `TIMER_CH1` ~ `TIMER_CH6` | 0 ~ 5 | 捕获比较通道 1~6 索引 |
-| `TIMER_CH_MAX` | 6 | 通道数上限 |
-| `TIMER_CHN1` ~ `TIMER_CHN3` | 0 ~ 2 | 互补输出 CH1N~CH3N 索引 |
-| `TIMER_CHN_MAX` | 3 | 互补输出数上限 |
+| `TIMER_CH_INVALID` | -1 | 无效通道索引哨兵值 |
+| `TIMER_CHN_INVALID` | -1 | 无效互补通道索引哨兵值 |
+| `TIMER_CH_MAX` | 6 | 主捕获比较通道最大数量（用于数组定长） |
+| `TIMER_CHN_MAX` | 3 | 互补输出通道最大数量（用于数组定长） |
+
+> 通道索引为 `TIMER_CH_IDX`（`int8_t`）类型的 0 起始整型变量。个别通道宏（`TIMER_CH1`~`TIMER_CH6`、`TIMER_CHN1`~`TIMER_CHN3`）已移除——直接传入通道编号即可（如 `0`、`1`、`2`）。并非所有 MCU 都具有相同数量的通道或相同的索引方式；适配层负责将索引映射到硬件特定的通道标识，请求的通道不存在时返回 `_HAL_ERR_NOT_SUPPORTED`。
 
 ### 8.2 类型定义
 
 | 类型 | 基类型 | 说明 |
 | --- | --- | --- |
 | `TIMER_ID` | `int8_t` | Timer 实例编号 |
-| `TIMER_CH_IDX` | `int8_t` | 通道索引 |
+| `TIMER_CH_IDX` | `int8_t` | 通道索引（0 起始整型）。主通道：0 .. `TIMER_CH_MAX`-1；互补通道：0 .. `TIMER_CHN_MAX`-1。适配层按 MCU 校验范围 |
 | `TIMER_ERR` | `uint32_t` | 错误标志位掩码 |
 | `TIMER_CLK_DIV` | `uint16_t` | 时钟分频因子（DTS）。整型变量，存放实际分频值（如 1、2、4、8、16）；`TIMER_CLK_DIV_INVALID`（0）= 无效。并非所有 MCU 都限于 2 的幂次分频，因此采用 typedef 而非枚举——适配层会根据硬件能力校验请求值，无法实现时返回 `_HAL_ERR_NOT_SUPPORTED` |
 | `TIMER_ETR_PSC` | `uint16_t` | ETR 预分频因子。语义同 `TIMER_CLK_DIV`：整型变量（1、2、4、8、16……）；`TIMER_ETR_PSC_INVALID`（0）= 无效；允许任意值，受硬件能力限制 |
@@ -1946,7 +1948,7 @@ Timer 子系统提供时基（上/下/中心对齐 1-3）、预分频/周期/重
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `timing` | `TIMER_TIMING_CFG` | 时基配置 |
-| `etr_pin` / `brk_pin` / `brk2_pin` | `GPIO_PIN` | ETR/断路器引脚，不用填 `TIMER_PIN_NONE` |
+| `etr_pin` / `brk_pin` / `brk2_pin` | `GPIO_PIN` | ETR/断路器引脚，不用填 `TIMER_PIN_INVALID` |
 | `ch_pins[TIMER_CH_MAX]` | `GPIO_PIN[]` | CH1~CH6 主输出引脚 |
 | `chn_pins[TIMER_CHN_MAX]` | `GPIO_PIN[]` | CH1N~CH3N 互补输出引脚 |
 | `channels[TIMER_CH_MAX]` | `TIMER_CH_CFG[]` | 各通道配置 |
@@ -2028,7 +2030,7 @@ Timer 子系统提供时基（上/下/中心对齐 1-3）、预分频/周期/重
 | `hal_timer_set_cc_preload` | `int8_t hal_timer_set_cc_preload(TIMER_ID id, TIMER_CH_IDX ch, bool enable)` | CCR 预装载使能 |
 | `hal_timer_set_fast_mode` | `int8_t hal_timer_set_fast_mode(TIMER_ID id, TIMER_CH_IDX ch, bool enable)` | 快速模式使能 |
 
-- **参数**：`ch` — 通道索引（`TIMER_CH1`~`TIMER_CH6`）；`cfg` — 通道配置结构体指针
+- **参数**：`ch` — 通道索引（`TIMER_CH_IDX`，0 起始）；`cfg` — 通道配置结构体指针
 - **返回值**：均为 `_HAL_OK` 成功；负值失败
 
 #### 输出比较

@@ -166,7 +166,7 @@ int main(void)
         .pull  = GPIO_PULL_UP,
         .pp_od = GPIO_PUSHPULL,
         .speed = GPIO_SPEED_HIGH,
-        .af    = GPIO_AF_NONE,
+        .af    = GPIO_AF_INVALID,
     };
     GPIO_PIN led = GPIO_PIN_(GPIO_PORT_A, 5);
     hal_gpio_init(led, &led_cfg);

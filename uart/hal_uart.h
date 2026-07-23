@@ -21,9 +21,9 @@ extern "C" {
 #include "hal_gpio.h"
 
 /* UART id defines */
-#ifndef UART_ID_NONE
-#undef  UART_ID_NONE
-#define UART_ID_NONE	0
+#ifndef UART_ID_INVALID
+#undef  UART_ID_INVALID
+#define UART_ID_INVALID	0
 #endif
 
 #ifndef UART_ID_MAX
@@ -33,10 +33,10 @@ extern "C" {
 
 typedef int8_t UART_ID; /* uart1 uart2 ... */
 
-/* UART pin defines — optional modems pins, use UART_PIN_NONE if not used */
-#ifndef UART_PIN_NONE
-#undef  UART_PIN_NONE
-#define UART_PIN_NONE	0
+/* UART pin defines — optional modems pins, use UART_PIN_INVALID if not used */
+#ifndef UART_PIN_INVALID
+#undef  UART_PIN_INVALID
+#define UART_PIN_INVALID	0
 #endif
 
 /* UART parity defines */
@@ -147,7 +147,7 @@ typedef void (*UART_ERR_CB)(UART_ID id, UART_ERR err, void *arg);
 
 /* UART configuration defines */
 typedef struct {
-	/* pins, use UART_PIN_NONE if not used */
+	/* pins, use UART_PIN_INVALID if not used */
 	GPIO_PIN txd_pin;
 	GPIO_PIN rxd_pin;
 	GPIO_PIN cts_pin;
@@ -156,7 +156,7 @@ typedef struct {
 	GPIO_PIN dtr_pin;
 	GPIO_PIN dsr_pin;
 	GPIO_PIN ri_pin;
-	GPIO_PIN rs485_de_pin; /* RS485 direction enable, UART_PIN_NONE if unused */
+	GPIO_PIN rs485_de_pin; /* RS485 direction enable, UART_PIN_INVALID if unused */
 
 	/* line parameters */
 	uint32_t baudrate;

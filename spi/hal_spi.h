@@ -21,9 +21,9 @@ extern "C" {
 #include "hal_gpio.h"
 
 /* SPI id defines */
-#ifndef SPI_ID_NONE
-#undef  SPI_ID_NONE
-#define SPI_ID_NONE		0
+#ifndef SPI_ID_INVALID
+#undef  SPI_ID_INVALID
+#define SPI_ID_INVALID		0
 #endif
 
 #ifndef SPI_ID_MAX
@@ -33,10 +33,10 @@ extern "C" {
 
 typedef int8_t SPI_ID; /* spi1 spi2 ... */
 
-/* SPI pin defines — use SPI_PIN_NONE if not used, equals GPIO_PIN_NONE */
-#ifndef SPI_PIN_NONE
-#undef  SPI_PIN_NONE
-#define SPI_PIN_NONE	GPIO_PIN_NONE
+/* SPI pin defines — use SPI_PIN_INVALID if not used, equals GPIO_PIN_INVALID */
+#ifndef SPI_PIN_INVALID
+#undef  SPI_PIN_INVALID
+#define SPI_PIN_INVALID	GPIO_PIN_INVALID
 #endif
 
 /* SPI role defines */
@@ -174,9 +174,9 @@ typedef void (*SPI_SLAVE_CB)(SPI_ID id, SPI_EVENT event, void *arg);
 /* SPI pin configuration */
 typedef struct {
 	GPIO_PIN sck_pin;
-	GPIO_PIN mosi_pin;     /* SPI_PIN_NONE in 3-wire / receive-only configs */
-	GPIO_PIN miso_pin;     /* SPI_PIN_NONE in 3-wire / transmit-only configs */
-	GPIO_PIN cs_pin;       /* master: hardware CS; SPI_PIN_NONE for soft CS */
+	GPIO_PIN mosi_pin;     /* SPI_PIN_INVALID in 3-wire / receive-only configs */
+	GPIO_PIN miso_pin;     /* SPI_PIN_INVALID in 3-wire / transmit-only configs */
+	GPIO_PIN cs_pin;       /* master: hardware CS; SPI_PIN_INVALID for soft CS */
 	bool sck_invert;       /* invert sck polarity */
 	bool mosi_invert;      /* invert mosi data polarity */
 	bool miso_invert;      /* invert miso data polarity */

@@ -123,9 +123,9 @@ The GPIO subsystem provides pin configuration for input / output / analog / inte
 
 | Macro | Value | Description |
 | --- | --- | --- |
-| `GPIO_PIN_NONE` | 0 | Invalid pin |
+| `GPIO_PIN_INVALID` | 0 | Invalid pin |
 | `GPIO_PIN_MAX` | 0xFFFF | Upper bound of pin encoding |
-| `GPIO_PORT_NONE` | 0 | Invalid port |
+| `GPIO_PORT_INVALID` | 0 | Invalid port |
 | `GPIO_PORT_MAX` | 0xFF | Upper bound of port encoding |
 | `GPIO_PORT_A` | 1 | Port A |
 | `GPIO_PORT_B` | 2 | Port B |
@@ -184,7 +184,7 @@ The GPIO subsystem provides pin configuration for input / output / analog / inte
 
 | Enumerator | Value | Description |
 | --- | --- | --- |
-| `GPIO_AF_NONE` | 0 | None |
+| `GPIO_AF_INVALID` | 0 | None |
 | `GPIO_AF_UART` | 1 | UART |
 | `GPIO_AF_I2C` | 2 | I2C |
 | `GPIO_AF_SPI` | 3 | SPI |
@@ -390,9 +390,9 @@ The UART subsystem provides baud-rate / data-bit / stop-bit / parity configurati
 
 | Macro | Value | Description |
 | --- | --- | --- |
-| `UART_ID_NONE` | 0 | Invalid UART index |
+| `UART_ID_INVALID` | 0 | Invalid UART index |
 | `UART_ID_MAX` | 10 | Upper bound of UART index |
-| `UART_PIN_NONE` | 0 | Invalid pin (use for unused optional modem pins) |
+| `UART_PIN_INVALID` | 0 | Invalid pin (use for unused optional modem pins) |
 
 ### 4.2 Type Definitions
 
@@ -524,8 +524,8 @@ The UART subsystem provides baud-rate / data-bit / stop-bit / parity configurati
 | --- | --- | --- |
 | `txd_pin` / `rxd_pin` | `GPIO_PIN` | TX / RX pins |
 | `cts_pin` / `rts_pin` | `GPIO_PIN` | CTS / RTS flow-control pins |
-| `dcd_pin` / `dtr_pin` / `dsr_pin` / `ri_pin` | `GPIO_PIN` | Modem control pins, `UART_PIN_NONE` if unused |
-| `rs485_de_pin` | `GPIO_PIN` | RS-485 direction-enable pin, `UART_PIN_NONE` if unused |
+| `dcd_pin` / `dtr_pin` / `dsr_pin` / `ri_pin` | `GPIO_PIN` | Modem control pins, `UART_PIN_INVALID` if unused |
+| `rs485_de_pin` | `GPIO_PIN` | RS-485 direction-enable pin, `UART_PIN_INVALID` if unused |
 | `baudrate` | `uint32_t` | Baud rate |
 | `data_bits` | `UART_DATA_BITS` | Data bits |
 | `stop_bits` | `UART_STOP_BITS` | Stop bits |
@@ -672,9 +672,9 @@ The I2C subsystem provides master / slave modes, arbitrary address width (uint8_
 
 | Macro | Value | Description |
 | --- | --- | --- |
-| `I2C_ID_NONE` | 0 | Invalid I2C index |
+| `I2C_ID_INVALID` | 0 | Invalid I2C index |
 | `I2C_ID_MAX` | 10 | Upper bound of I2C index |
-| `I2C_PIN_NONE` | `GPIO_PIN_NONE` | Invalid pin |
+| `I2C_PIN_INVALID` | `GPIO_PIN_INVALID` | Invalid pin |
 
 ### 5.2 Type Definitions
 
@@ -793,7 +793,7 @@ Raw integer specifying the SCL frequency in Hz. Not an enumeration — the calle
 | Field | Type | Description |
 | --- | --- | --- |
 | `sda_pin` / `scl_pin` | `GPIO_PIN` | SDA / SCL pins |
-| `smba_pin` | `GPIO_PIN` | SMBus alert pin, `I2C_PIN_NONE` if unused |
+| `smba_pin` | `GPIO_PIN` | SMBus alert pin, `I2C_PIN_INVALID` if unused |
 | `sda_invert` / `scl_invert` | `bool` | Invert SDA/SCL polarity |
 | `swap_sda_scl` | `bool` | Swap SDA/SCL pins |
 
@@ -984,9 +984,9 @@ The SPI subsystem provides master / slave, SPI modes 0–3 (CPOL/CPHA), arbitrar
 
 | Macro | Value | Description |
 | --- | --- | --- |
-| `SPI_ID_NONE` | 0 | Invalid SPI index |
+| `SPI_ID_INVALID` | 0 | Invalid SPI index |
 | `SPI_ID_MAX` | 10 | Upper bound of SPI index |
-| `SPI_PIN_NONE` | `GPIO_PIN_NONE` | Invalid pin |
+| `SPI_PIN_INVALID` | `GPIO_PIN_INVALID` | Invalid pin |
 
 ### 6.2 Type Definitions
 
@@ -1144,9 +1144,9 @@ Raw integer specifying the SCK frequency in Hz. Not an enumeration — the calle
 | Field | Type | Description |
 | --- | --- | --- |
 | `sck_pin` | `GPIO_PIN` | SCK pin |
-| `mosi_pin` | `GPIO_PIN` | MOSI pin (`SPI_PIN_NONE` in 3-wire / receive-only) |
-| `miso_pin` | `GPIO_PIN` | MISO pin (`SPI_PIN_NONE` in 3-wire / transmit-only) |
-| `cs_pin` | `GPIO_PIN` | Master hardware CS; `SPI_PIN_NONE` for soft CS |
+| `mosi_pin` | `GPIO_PIN` | MOSI pin (`SPI_PIN_INVALID` in 3-wire / receive-only) |
+| `miso_pin` | `GPIO_PIN` | MISO pin (`SPI_PIN_INVALID` in 3-wire / transmit-only) |
+| `cs_pin` | `GPIO_PIN` | Master hardware CS; `SPI_PIN_INVALID` for soft CS |
 | `sck_invert` / `mosi_invert` / `miso_invert` | `bool` | Invert corresponding pin polarity |
 | `swap_miso_mosi` | `bool` | Swap MISO/MOSI pins |
 
@@ -1315,9 +1315,9 @@ The QSPI subsystem targets SPI Flash, providing indirect / memory-mapped XIP / a
 
 | Macro | Value | Description |
 | --- | --- | --- |
-| `QSPI_ID_NONE` | 0 | Invalid QSPI index |
+| `QSPI_ID_INVALID` | 0 | Invalid QSPI index |
 | `QSPI_ID_MAX` | 4 | Upper bound of QSPI index |
-| `QSPI_PIN_NONE` | `GPIO_PIN_NONE` | Invalid pin |
+| `QSPI_PIN_INVALID` | `GPIO_PIN_INVALID` | Invalid pin |
 
 ### 7.2 Type Definitions
 
@@ -1443,11 +1443,11 @@ The QSPI subsystem targets SPI Flash, providing indirect / memory-mapped XIP / a
 | `sck_pin` | `GPIO_PIN` | SCK pin |
 | `cs_pin` | `GPIO_PIN` | CS pin |
 | `io0_pin` | `GPIO_PIN` | MOSI in 1-line mode |
-| `io1_pin` | `GPIO_PIN` | MISO in 1-line mode; `QSPI_PIN_NONE` if unused |
-| `io2_pin` | `GPIO_PIN` | WP in 1/2-line; `QSPI_PIN_NONE` if unused |
-| `io3_pin` | `GPIO_PIN` | HOLD in 1/2-line; `QSPI_PIN_NONE` if unused |
+| `io1_pin` | `GPIO_PIN` | MISO in 1-line mode; `QSPI_PIN_INVALID` if unused |
+| `io2_pin` | `GPIO_PIN` | WP in 1/2-line; `QSPI_PIN_INVALID` if unused |
+| `io3_pin` | `GPIO_PIN` | HOLD in 1/2-line; `QSPI_PIN_INVALID` if unused |
 | `io4_pin` ~ `io7_pin` | `GPIO_PIN` | 8-line mode only |
-| `dqs_pin` | `GPIO_PIN` | Data strobe for DDR; `QSPI_PIN_NONE` if unused |
+| `dqs_pin` | `GPIO_PIN` | Data strobe for DDR; `QSPI_PIN_INVALID` if unused |
 | `sck_invert` | `bool` | Invert SCK polarity |
 
 #### QSPI_TIMING — QSPI Timing Parameters
@@ -1622,25 +1622,27 @@ The Timer subsystem provides time base (up / down / center-aligned 1-3), prescal
 
 | Macro | Value | Description |
 | --- | --- | --- |
-| `TIMER_ID_NONE` | 0 | Invalid Timer index |
+| `TIMER_ID_INVALID` | 0 | Invalid Timer index |
 | `TIMER_ID_MAX` | 16 | Upper bound of Timer index |
-| `TIMER_PIN_NONE` | `GPIO_PIN_NONE` | Invalid pin |
+| `TIMER_PIN_INVALID` | `GPIO_PIN_INVALID` | Invalid pin |
 
 #### Channel Index Macros
 
 | Macro | Value | Description |
 | --- | --- | --- |
-| `TIMER_CH1` ~ `TIMER_CH6` | 0 ~ 5 | Capture-compare channel 1–6 index |
-| `TIMER_CH_MAX` | 6 | Channel count upper bound |
-| `TIMER_CHN1` ~ `TIMER_CHN3` | 0 ~ 2 | Complementary output CH1N–CH3N index |
-| `TIMER_CHN_MAX` | 3 | Complementary output count upper bound |
+| `TIMER_CH_INVALID` | -1 | Invalid channel index sentinel |
+| `TIMER_CHN_INVALID` | -1 | Invalid complementary channel index sentinel |
+| `TIMER_CH_MAX` | 6 | Maximum number of main capture-compare channels (array sizing) |
+| `TIMER_CHN_MAX` | 3 | Maximum number of complementary output channels (array sizing) |
+
+> Channel indices are plain 0-based integers of type `TIMER_CH_IDX` (`int8_t`). Individual channel macros (`TIMER_CH1`–`TIMER_CH6`, `TIMER_CHN1`–`TIMER_CHN3`) have been removed — pass the channel number directly (e.g. `0`, `1`, `2`). Not all MCUs have the same number of channels or use the same indexing scheme; the adaptation layer maps the index to hardware-specific channel identifiers and returns `_HAL_ERR_NOT_SUPPORTED` when the requested channel does not exist.
 
 ### 8.2 Type Definitions
 
 | Type | Base | Description |
 | --- | --- | --- |
 | `TIMER_ID` | `int8_t` | Timer instance index |
-| `TIMER_CH_IDX` | `int8_t` | Channel index |
+| `TIMER_CH_IDX` | `int8_t` | Channel index (0-based integer). Main channels: 0 .. `TIMER_CH_MAX`-1; complementary: 0 .. `TIMER_CHN_MAX`-1. The adaptation layer validates the range per MCU |
 | `TIMER_ERR` | `uint32_t` | Error flag bitmask |
 | `TIMER_CLK_DIV` | `uint16_t` | Clock division factor (DTS). Plain integer holding the actual division factor (e.g. 1, 2, 4, 8, 16); `TIMER_CLK_DIV_INVALID` (0) = invalid. Not all MCUs are limited to power-of-2 divisors, so this is a typedef rather than an enumeration — the adaptation layer validates the requested value against hardware capability and returns `_HAL_ERR_NOT_SUPPORTED` when it cannot be realized |
 | `TIMER_ETR_PSC` | `uint16_t` | ETR prescaler division factor. Same semantics as `TIMER_CLK_DIV`: plain integer (1, 2, 4, 8, 16, ...); `TIMER_ETR_PSC_INVALID` (0) = invalid; any value allowed subject to hardware support |
@@ -1946,7 +1948,7 @@ The Timer subsystem provides time base (up / down / center-aligned 1-3), prescal
 | Field | Type | Description |
 | --- | --- | --- |
 | `timing` | `TIMER_TIMING_CFG` | Time base configuration |
-| `etr_pin` / `brk_pin` / `brk2_pin` | `GPIO_PIN` | ETR / break pins, `TIMER_PIN_NONE` if unused |
+| `etr_pin` / `brk_pin` / `brk2_pin` | `GPIO_PIN` | ETR / break pins, `TIMER_PIN_INVALID` if unused |
 | `ch_pins[TIMER_CH_MAX]` | `GPIO_PIN[]` | CH1–CH6 main output pins |
 | `chn_pins[TIMER_CHN_MAX]` | `GPIO_PIN[]` | CH1N–CH3N complementary output pins |
 | `channels[TIMER_CH_MAX]` | `TIMER_CH_CFG[]` | Per-channel configuration |
@@ -2028,7 +2030,7 @@ The Timer subsystem provides time base (up / down / center-aligned 1-3), prescal
 | `hal_timer_set_cc_preload` | `int8_t hal_timer_set_cc_preload(TIMER_ID id, TIMER_CH_IDX ch, bool enable)` | Enable CCR preload |
 | `hal_timer_set_fast_mode` | `int8_t hal_timer_set_fast_mode(TIMER_ID id, TIMER_CH_IDX ch, bool enable)` | Enable fast mode |
 
-- **Parameters**: `ch` — channel index (`TIMER_CH1`–`TIMER_CH6`); `cfg` — channel config struct pointer
+- **Parameters**: `ch` — channel index (`TIMER_CH_IDX`, 0-based); `cfg` — channel config struct pointer
 - **Return**: All return `_HAL_OK` on success; negative on failure
 
 #### Output Compare

@@ -20,9 +20,9 @@ extern "C" {
 #include "hal_types.h"
 
 /* GPIO pin defines */
-#ifndef GPIO_PIN_NONE
-#undef  GPIO_PIN_NONE
-#define GPIO_PIN_NONE			0
+#ifndef GPIO_PIN_INVALID
+#undef  GPIO_PIN_INVALID
+#define GPIO_PIN_INVALID			0
 #endif
 
 #ifndef GPIO_PIN_MAX
@@ -30,9 +30,9 @@ extern "C" {
 #define GPIO_PIN_MAX			0xFFFF
 #endif
 
-#ifndef GPIO_PORT_NONE
-#undef  GPIO_PORT_NONE
-#define GPIO_PORT_NONE			0
+#ifndef GPIO_PORT_INVALID
+#undef  GPIO_PORT_INVALID
+#define GPIO_PORT_INVALID			0
 #endif
 
 #ifndef GPIO_PORT_MAX
@@ -90,7 +90,7 @@ typedef enum {
 
 /* GPIO alternate function defines */
 typedef enum {
-	GPIO_AF_NONE = 0,
+	GPIO_AF_INVALID = 0,
 	GPIO_AF_UART,
 	GPIO_AF_I2C,
 	GPIO_AF_SPI,
